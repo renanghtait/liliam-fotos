@@ -1,0 +1,79 @@
+name: Aumentar fotos com IA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [pedido.txt]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aumentar-fotos
+  cancel-in-progress: false
+
+jobs:
+  listar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests pillow
+      - run: python scripts/listar.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lista
+          path: lista.json
+
+  aumentar:
+    needs: listar
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install --index-url https://download.pytorch.org/whl/cpu torch
+      - run: pip install spandrel numpy requests pillow
+      - run: curl -sL -o RealESRGAN_x4plus.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
+      - uses: actions/download-artifact@v4
+        with:
+          name: lista
+      - run: python scripts/aumentar.py ${{ matrix.parte }} 10
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saida-${{ matrix.parte }}
+          path: saida/
+          if-no-files-found: ignore
+
+  salvar:
+    needs: aumentar
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: lista
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: saida-*
+          path: saida
+          merge-multiple: true
+      - name: Salvar no repositorio
+        run: |
+          ls saida | wc -l
+          git config user.name "liliam-fotos-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add lista.json saida
+          git commit -m "Fotos aumentadas com IA ($(ls saida | wc -l) arquivos)" || echo "nada novo"
+          git push
