@@ -1,0 +1,25 @@
+name: Conferir fotos na loja
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [conferir-pedido.txt]
+
+permissions:
+  contents: write
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - run: python scripts/conferir.py
+      - run: |
+          git config user.name "liliam-fotos-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add conferencia.json
+          git commit -m "Conferência das fotos na loja" || echo "nada novo"
+          git pull --rebase origin main
+          git push
