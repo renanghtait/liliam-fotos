@@ -1,0 +1,40 @@
+name: Guardar fotos originais
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [originais-pedido.txt]
+
+permissions:
+  contents: write
+
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar originais das fotos aumentadas
+        run: |
+          mkdir -p antes
+          python3 - <<'PY'
+          import json, urllib.request, time
+          for e in json.load(open("lista.json")):
+              if e["acao"] != "aumentar":
+                  continue
+              ext = e["caminho"].rsplit(".", 1)[-1].lower()
+              for t in range(4):
+                  try:
+                      req = urllib.request.Request("https://cdn.awsli.com.br/" + e["caminho"], headers={"User-Agent": "Mozilla/5.0"})
+                      open(f"antes/{e['imagem_id']}.{ext}", "wb").write(urllib.request.urlopen(req, timeout=60).read())
+                      break
+                  except Exception:
+                      time.sleep(3)
+          PY
+          ls antes | wc -l
+      - run: |
+          git config user.name "liliam-fotos-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add antes
+          git commit -m "Originais das fotos aumentadas ($(ls antes | wc -l))" || echo "nada novo"
+          git push
