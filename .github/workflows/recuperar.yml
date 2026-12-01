@@ -17,10 +17,22 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: saida-*
-          path: saida
-          merge-multiple: true
+          path: partes
           run-id: 46724873990
           github-token: ${{ github.token }}
+      - name: Pegar de cada parte so as fotos que ela processou
+        run: |
+          python3 - <<'PY'
+          import json, glob, shutil
+          fila = [e for e in json.load(open("grupos.json")) if e["grupo"] == "liso"]
+          n = 0
+          for i, e in enumerate(fila):
+              achou = glob.glob(f"partes/saida-{i % 10}/{e['imagem_id']}.*")
+              for f in achou:
+                  shutil.copy(f, "saida/")
+                  n += 1
+          print("copiadas", n, "de", len(fila))
+          PY
       - run: |
           ls saida | wc -l
           git config user.name "liliam-fotos-bot"
