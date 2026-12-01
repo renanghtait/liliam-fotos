@@ -1,0 +1,31 @@
+name: Recuperar resultado de outra rodada
+
+on:
+  push:
+    branches: [main]
+    paths: [recuperar-pedido.txt]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  recuperar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: saida-*
+          path: saida
+          merge-multiple: true
+          run-id: 46724873990
+          github-token: ${{ github.token }}
+      - run: |
+          ls saida | wc -l
+          git config user.name "liliam-fotos-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add saida
+          git commit -m "Fotos de veludo/liso refeitas sem contorno escuro" || echo "nada novo"
+          git pull --rebase origin main
+          git push
