@@ -7,6 +7,7 @@ Uso: python scripts/aumentar_textura.py
 import io
 import json
 import os
+import sys
 import time
 
 import numpy as np
@@ -14,6 +15,9 @@ import requests
 import torch
 from PIL import Image
 from spandrel import ModelLoader
+
+sys.path.insert(0, os.path.dirname(__file__))
+from recorte import espalhar_cor  # noqa: E402
 
 CDN = "https://cdn.awsli.com.br/"
 ALVO = 1024
@@ -53,15 +57,26 @@ def main():
         inicio = time.time()
         im = Image.open(io.BytesIO(baixar(CDN + e["caminho"])))
         im.load()
-        arr = np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
-        t = torch.from_numpy(arr).permute(2, 0, 1).unsqueeze(0)
-        with torch.inference_mode():
-            out = modelo(t).squeeze(0).clamp(0, 1).permute(1, 2, 0).numpy()
-        grande = Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGB")
+        def roda(img_rgb):
+            arr = np.asarray(img_rgb, dtype=np.float32) / 255.0
+            t = torch.from_numpy(arr).permute(2, 0, 1).unsqueeze(0)
+            with torch.inference_mode():
+                out = modelo(t).squeeze(0).clamp(0, 1).permute(1, 2, 0).numpy()
+            return Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGB")
+
         w, h = im.size
         tam = (ALVO, round(h * ALVO / w)) if w >= h else (round(w * ALVO / h), ALVO)
-        grande.resize(tam, Image.LANCZOS).save(
-            f"saida-textura/{e['imagem_id']}.jpg", quality=92, optimize=True, progressive=True, subsampling=0)
+        tem_alfa = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
+        final = roda(espalhar_cor(im) if tem_alfa else im.convert("RGB")).resize(tam, Image.LANCZOS)
+        if tem_alfa:
+            # o recorte (fundo transparente) tambem passa pela IA, para a borda ficar nitida
+            alfa = im.convert("RGBA").getchannel("A")
+            alfa_grande = roda(Image.merge("RGB", (alfa, alfa, alfa))).convert("L").resize(tam, Image.LANCZOS)
+            final = final.convert("RGBA")
+            final.putalpha(alfa_grande)
+            final.save(f"saida-textura/{e['imagem_id']}.png", optimize=True)
+        else:
+            final.save(f"saida-textura/{e['imagem_id']}.jpg", quality=92, optimize=True, progressive=True, subsampling=0)
         print(f"[{n}/{len(fila)}] {e['imagem_id']} {im.size} -> {tam} em {time.time() - inicio:.0f}s", flush=True)
 
 

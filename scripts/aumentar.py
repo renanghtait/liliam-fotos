@@ -14,6 +14,9 @@ import torch
 from PIL import Image
 from spandrel import ModelLoader
 
+sys.path.insert(0, os.path.dirname(__file__))
+from recorte import espalhar_cor, tem_alfa  # noqa: E402
+
 CDN = "https://cdn.awsli.com.br/"
 MODELO = "RealESRGAN_x4plus.pth"
 ALVO = 1024
@@ -49,8 +52,11 @@ def tamanho_final(w, h):
 def main():
     parte, total = int(sys.argv[1]), int(sys.argv[2])
     torch.set_num_threads(os.cpu_count() or 4)
-    lista = json.load(open("lista.json"))
-    fila = [e for e in lista if e["acao"] == "aumentar"]
+    grupo = os.environ.get("GRUPO")
+    if grupo:
+        fila = [e for e in json.load(open("grupos.json")) if e["grupo"] == grupo]
+    else:
+        fila = [e for e in json.load(open("lista.json")) if e["acao"] == "aumentar"]
     fila = [e for i, e in enumerate(fila) if i % total == parte]
     print(f"parte {parte}/{total}: {len(fila)} fotos", flush=True)
     modelo = ModelLoader().load_from_file(MODELO).model.eval()
@@ -59,19 +65,17 @@ def main():
         inicio = time.time()
         im = Image.open(io.BytesIO(baixar(CDN + e["caminho"])))
         im.load()
-        tem_alfa = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
-        grande = aumentar_rgb(modelo, im)
+        alfa = tem_alfa(im)
         w, h = tamanho_final(*im.size)
-        final = grande.resize((w, h), Image.LANCZOS)
-        if tem_alfa:
-            alfa = im.convert("RGBA").getchannel("A").resize((w, h), Image.LANCZOS)
+        final = aumentar_rgb(modelo, espalhar_cor(im) if alfa else im.convert("RGB")).resize((w, h), Image.LANCZOS)
+        if alfa:
+            a = im.convert("RGBA").getchannel("A")
+            a_grande = aumentar_rgb(modelo, Image.merge("RGB", (a, a, a))).convert("L").resize((w, h), Image.LANCZOS)
             final = final.convert("RGBA")
-            final.putalpha(alfa)
-            destino = f"saida/{e['imagem_id']}.png"
-            final.save(destino, optimize=True)
+            final.putalpha(a_grande)
+            final.save(f"saida/{e['imagem_id']}.png", optimize=True)
         else:
-            destino = f"saida/{e['imagem_id']}.jpg"
-            final.save(destino, quality=92, optimize=True, progressive=True, subsampling=0)
+            final.save(f"saida/{e['imagem_id']}.jpg", quality=92, optimize=True, progressive=True, subsampling=0)
         print(f"[{n}/{len(fila)}] {e['imagem_id']} {im.size} -> {final.size} em {time.time() - inicio:.0f}s", flush=True)
 
 

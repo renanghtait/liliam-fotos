@@ -42,12 +42,14 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
-      - run: pip install spandrel numpy requests pillow
+      - run: pip install spandrel numpy requests pillow scipy
       - run: curl -sL -o RealESRGAN_x4plus.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
       - uses: actions/download-artifact@v4
         with:
           name: lista
       - run: python scripts/aumentar.py ${{ matrix.parte }} 10
+        env:
+          GRUPO: liso
       - uses: actions/upload-artifact@v4
         with:
           name: saida-${{ matrix.parte }}
