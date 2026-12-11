@@ -46,6 +46,6 @@ function drawSquareP(cv,im,S,t,cfg){
   const cx=W/2,lw=260,lh=lw*im.logoGold.height/im.logoGold.width;c.drawImage(im.logoGold,cx-lw/2,70,lw,lh);
   const fs=cfg.mfs||84,f1=`400 ${fs}px ${PF}`,f2=`italic 400 ${fs}px ${PF}`;
   txt(t.l1,cx,70+lh+fs*1.15,f1,CREAM,0,'center');linha2(t,cx,70+lh+fs*2.3,f1,f2,'center');
-  const ys=70+lh+fs*2.3;txt(t.sub,cx,ys+58,`400 27px ${MS}`,MUTED2,0.4,'center');
-  const bw=cfg.mbw||420;botao(cx-bw/2,ys+96,bw,76,t.btn,22);
+  const ys=70+lh+fs*2.3;txt(t.sub,cx,ys+64,`500 34px ${MS}`,MUTED2,0.3,'center');
+  const bw=cfg.mbw||500;botao(cx-bw/2,ys+104,bw,88,t.btn,27);
 }
