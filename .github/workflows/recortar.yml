@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install "rembg[cpu]" pillow requests
-      - run: python scripts/recortar_fundo.py birefnet-general isnet-general-use
+      - run: python scripts/recortar_fundo.py birefnet-general
       - run: |
           git config user.name "liliam-fotos-bot"
           git config user.email "actions@users.noreply.github.com"
