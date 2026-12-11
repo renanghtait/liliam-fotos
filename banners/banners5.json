@@ -1,0 +1,117 @@
+{
+ "portinari": {
+  "img": "bn/portinari.png",
+  "img_hd": "bn/hd-portinari.png",
+  "esc": 0.66,
+  "g1": 0.4,
+  "g2": 0.62,
+  "y0": 20,
+  "fs": 38,
+  "fade": 170,
+  "t": {
+   "l1": "Sofá Portinari",
+   "l2a": "conforto que ",
+   "l2b": "inspira",
+   "sub": "Sob medida, com fabricação própria desde 1988",
+   "btn": "CONHEÇA O MODELO"
+  },
+  "bot": 40,
+  "dx": 70
+ },
+ "belgica": {
+  "img": "bn/belgica.png",
+  "img_hd": "bn/hd-belgica.png",
+  "esc": 0.62,
+  "g1": 0.4,
+  "g2": 0.62,
+  "y0": 20,
+  "fs": 38,
+  "fade": 170,
+  "t": {
+   "l1": "Sofá Bélgica",
+   "l2a": "elegância e ",
+   "l2b": "leveza",
+   "sub": "Sob medida, com fabricação própria desde 1988",
+   "btn": "CONHEÇA O MODELO"
+  },
+  "bot": 0,
+  "dx": 10
+ },
+ "studio": {
+  "img": "bn/studio.png",
+  "img_hd": "bn/hd-studio.png",
+  "esc": 0.64,
+  "g1": 0.4,
+  "g2": 0.62,
+  "y0": 20,
+  "fs": 38,
+  "fade": 170,
+  "t": {
+   "l1": "Sofá-Cama Studio",
+   "l2a": "compacto e ",
+   "l2b": "prático",
+   "sub": "Vira cama em segundos · sob medida",
+   "btn": "CONHEÇA O MODELO"
+  },
+  "bot": 50,
+  "dx": 40
+ },
+ "brunello": {
+  "img": "bn/brunello.png",
+  "img_hd": "bn/hd-brunello.png",
+  "esc": 0.64,
+  "g1": 0.4,
+  "g2": 0.62,
+  "y0": 20,
+  "fs": 38,
+  "fade": 170,
+  "t": {
+   "l1": "Sofá Brunello",
+   "l2a": "minimalista e ",
+   "l2b": "atemporal",
+   "sub": "Sob medida, com fabricação própria desde 1988",
+   "btn": "CONHEÇA O MODELO"
+  },
+  "bot": 40,
+  "dx": -10
+ },
+ "ceci": {
+  "img": "bn/ceci.png",
+  "img_hd": "bn/hd-ceci.png",
+  "esc": 0.62,
+  "g1": 0.4,
+  "g2": 0.62,
+  "y0": 20,
+  "fs": 38,
+  "fade": 170,
+  "t": {
+   "l1": "Sofá Ceci",
+   "l2a": "um ",
+   "l2b": "clássico capitonê",
+   "sub": "Sob medida, com fabricação própria desde 1988",
+   "btn": "CONHEÇA O MODELO"
+  },
+  "bot": 50,
+  "dx": 40
+ },
+ "liliam": {
+  "img": "bn/liliam.png",
+  "img_hd": "bn/hd-liliam.png",
+  "lado": true,
+  "fs": 44,
+  "bw": 240,
+  "may": 545,
+  "mz": 1.12,
+  "t": {
+   "l1": "Desde 1988,",
+   "l2a": "estofados com ",
+   "l2b": "assinatura",
+   "sub": "Direção criativa de Liliam · fabricação própria",
+   "btn": "VEJA NOSSOS PRODUTOS"
+  },
+  "mdx": -20,
+  "mfade": 90,
+  "mg1": 0.47,
+  "mg2": 0.53
+ }
+}
