@@ -1,0 +1,30 @@
+name: Aumentar imagem grande (banners)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [entrada/**]
+
+permissions:
+  contents: write
+
+jobs:
+  grande:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+      - run: pip install spandrel numpy pillow
+      - run: curl -sL -o RealESRGAN_x4plus.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
+      - run: python scripts/aumentar_grande.py
+      - run: |
+          git config user.name "liliam-fotos-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add saida-grande
+          git commit -m "Imagem grande para banner" || echo "nada novo"
+          git pull --rebase origin main
+          git push
